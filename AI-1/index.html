@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeMaster AI - Interactive Coding Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2E86AB;
+            --secondary: #1B5299;
+            --accent: #F24236;
+            --success: #4CB944;
+            --warning: #FF9F1C;
+            --dark: #1A1A2E;
+            --light: #F8F9FA;
+            --gray: #6C757D;
+            --code-bg: #2D2D2D;
+            --terminal-bg: #1E1E1E;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0F2027 0%, #203A43 50%, #2C5364 100%);
+            color: var(--light);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: rgba(26, 26, 46, 0.9);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--light);
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+
+        .nav-link {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--accent);
+            background: rgba(242, 66, 54, 0.1);
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn {
+            background: var(--accent);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: #D1342F;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(242, 66, 54, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Main Layout */
+        .platform {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+            padding: 2rem 0;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .card {
+            background: rgba(26, 26, 46, 0.7);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: var(--light);
+        }
+
+        /* Progress Stats */
+        .progress-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-1 { background: rgba(46, 134, 171, 0.2); color: var(--primary); }
+        .stat-2 { background: rgba(76, 185, 68, 0.2); color: var(--success); }
+        .stat-3 { background: rgba(255, 159, 28, 0.2); color: var(--warning); }
+
+        .stat-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Challenges List */
+        .challenge-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .challenge-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .challenge-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .challenge-item.active {
+            background: rgba(46, 134, 171, 0.3);
+            border-left: 4px solid var(--primary);
+        }
+
+        .challenge-difficulty {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .difficulty-easy { background: var(--success); }
+        .difficulty-medium { background: var(--warning); }
+        .difficulty-hard { background: var(--accent); }
+
+        .challenge-info h4 {
+            margin-bottom: 5px;
+        }
+
+        .challenge-info p {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Challenge Description */
+        .challenge-description {
+            line-height: 1.8;
+        }
+
+        .challenge-description h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .challenge-description p {
+            margin-bottom: 1rem;
+        }
+
+        .example {
+            background: rgba(26, 26, 46, 0.5);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .example h4 {
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Code Editor */
+        .editor-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .editor-tabs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .editor-tab {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px 5px 0 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .editor-tab.active {
+            background: var(--code-bg);
+        }
+
+        .code-editor {
+            background: var(--code-bg);
+            border-radius: 0 10px 10px 10px;
+            padding: 1rem;
+            min-height: 300px;
+            font-family: 'Courier New', monospace;
+            overflow: auto;
+        }
+
+        .code-line {
+            margin-bottom: 5px;
+            display: flex;
+        }
+
+        .line-number {
+            color: var(--gray);
+            width: 30px;
+            margin-right: 15px;
+            user-select: none;
+        }
+
+        .code-keyword { color: #569CD6; }
+        .code-function { color: #DCDCAA; }
+        .code-string { color: #CE9178; }
+        .code-comment { color: #6A9955; }
+        .code-operator { color: #D4D4D4; }
+
+        /* Terminal */
+        .terminal {
+            background: var(--terminal-bg);
+            border-radius: 10px;
+            padding: 1rem;
+            min-height: 150px;
+            font-family: 'Courier New', monospace;
+            overflow: auto;
+        }
+
+        .terminal-line {
+            margin-bottom: 5px;
+        }
+
+        .terminal-prompt {
+            color: var(--success);
+        }
+
+        .terminal-output {
+            color: var(--light);
+        }
+
+        .terminal-error {
+            color: var(--accent);
+        }
+
+        /* Editor Actions */
+        .editor-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* AI Assistant */
+        .ai-assistant {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .assistant-chat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .ai-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .chat-messages {
+            flex: 1;
+            height: 200px;
+            overflow-y: auto;
+            padding: 1rem;
+            background: rgba(26, 26, 46, 0.5);
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            line-height: 1.4;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .ai-message {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            border-bottom-left-radius: 5px;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            outline: none;
+            font-size: 1rem;
+            background: rgba(26, 26, 46, 0.7);
+            color: white;
+        }
+
+        .chat-input button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .assistant-features {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .feature-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .feature-info h4 {
+            margin-bottom: 5px;
+        }
+
+        .feature-info p {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .platform {
+                grid-template-columns: 1fr;
+            }
+            
+            .ai-assistant {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .editor-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">&lt;/&gt;</span>
+                    <span>CodeMaster AI</span>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="#" class="nav-link active">Challenges</a></li>
+                    <li><a href="#" class="nav-link">Courses</a></li>
+                    <li><a href="#" class="nav-link">Projects</a></li>
+                    <li><a href="#" class="nav-link">Leaderboard</a></li>
+                    <li><a href="#" class="nav-link">Community</a></li>
+                </ul>
+                <div class="user-actions">
+                    <button class="btn">
+                        <i class="fas fa-play"></i>
+                        Run Code
+                    </button>
+                    <div class="user-avatar">
+                        <i class="fas fa-user-circle" style="font-size: 2rem; color: var(--primary);"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="platform">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="card progress-stats">
+                    <div class="card-header">
+                        <h2 class="card-title">Coding Progress</h2>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon stat-1">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>24</h3>
+                            <p>Challenges Solved</p>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon stat-2">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>7 days</h3>
+                            <p>Current Streak</p>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon stat-3">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>850</h3>
+                            <p>Points Earned</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Coding Challenges</h2>
+                    </div>
+                    <div class="challenge-list">
+                        <div class="challenge-item active">
+                            <div class="challenge-difficulty difficulty-easy"></div>
+                            <div class="challenge-info">
+                                <h4>Two Sum</h4>
+                                <p>Arrays, Hash Tables</p>
+                            </div>
+                        </div>
+                        <div class="challenge-item">
+                            <div class="challenge-difficulty difficulty-medium"></div>
+                            <div class="challenge-info">
+                                <h4>Reverse Linked List</h4>
+                                <p>Linked Lists, Pointers</p>
+                            </div>
+                        </div>
+                        <div class="challenge-item">
+                            <div class="challenge-difficulty difficulty-medium"></div>
+                            <div class="challenge-info">
+                                <h4>Valid Parentheses</h4>
+                                <p>Stacks, Strings</p>
+                            </div>
+                        </div>
+                        <div class="challenge-item">
+                            <div class="challenge-difficulty difficulty-hard"></div>
+                            <div class="challenge-info">
+                                <h4>Merge K Sorted Lists</h4>
+                                <p>Heaps, Linked Lists</p>
+                            </div>
+                        </div>
+                        <div class="challenge-item">
+                            <div class="challenge-difficulty difficulty-easy"></div>
+                            <div class="challenge-info">
+                                <h4>Palindrome Check</h4>
+                                <p>Strings, Two Pointers</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Challenge Description -->
+                <div class="card challenge-description">
+                    <h2>Two Sum</h2>
+                    <p>Given an array of integers <code>nums</code> and an integer <code>target</code>, return indices of the two numbers such that they add up to <code>target</code>.</p>
+                    <p>You may assume that each input would have exactly one solution, and you may not use the same element twice.</p>
+                    
+                    <div class="example">
+                        <h4>Example 1:</h4>
+                        <p><strong>Input:</strong> nums = [2,7,11,15], target = 9</p>
+                        <p><strong>Output:</strong> [0,1]</p>
+                        <p><strong>Explanation:</strong> Because nums[0] + nums[1] == 9, we return [0, 1].</p>
+                    </div>
+                    
+                    <div class="example">
+                        <h4>Example 2:</h4>
+                        <p><strong>Input:</strong> nums = [3,2,4], target = 6</p>
+                        <p><strong>Output:</strong> [1,2]</p>
+                    </div>
+                </div>
+
+                <!-- Code Editor -->
+                <div class="card editor-container">
+                    <div class="editor-header">
+                        <div class="editor-tabs">
+                            <div class="editor-tab active">solution.py</div>
+                            <div class="editor-tab">test_cases.py</div>
+                        </div>
+                        <div class="editor-actions">
+                            <button class="btn btn-outline">
+                                <i class="fas fa-redo"></i>
+                                Reset
+                            </button>
+                            <button class="btn">
+                                <i class="fas fa-play"></i>
+                                Run Code
+                            </button>
+                            <button class="btn">
+                                <i class="fas fa-check"></i>
+                                Submit
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="code-editor">
+                        <div class="code-line">
+                            <span class="line-number">1</span>
+                            <span class="code-keyword">class</span> <span class="code-function">Solution</span>:
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number">2</span>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">def</span> <span class="code-function">twoSum</span>(<span class="code-keyword">self</span>, nums: List[<span class="code-keyword">int</span>], target: <span class="code-keyword">int</span>) -> List[<span class="code-keyword">int</span>]:
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number">3</span>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-comment"># Create a dictionary to store numbers and their indices</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number">4</span>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;num_map = {}
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number">5</span>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-comment"># Iterate through the array</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number">6</span>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">for</span> i, num <span class="code-keyword">in</span> enumerate(nums):
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number">7</span>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;complement = target - num
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number">8</span>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-comment"># Check if complement exists in the dictionary</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number">9</span>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">if</span> complement <span class="code-keyword">in</span> num_map:
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number">10</span>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">return</span> [num_map[complement], i]
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number">11</span>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-comment"># Store current number and its index</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number">12</span>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;num_map[num] = i
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number">13</span>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-comment"># No solution found</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number">14</span>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">return</span> []
+                        </div>
+                    </div>
+                    
+                    <div class="terminal">
+                        <div class="terminal-line">
+                            <span class="terminal-prompt">$</span> <span class="terminal-output">Running tests...</span>
+                        </div>
+                        <div class="terminal-line">
+                            <span class="terminal-output">Test Case 1: nums = [2,7,11,15], target = 9</span>
+                        </div>
+                        <div class="terminal-line">
+                            <span class="terminal-output">✓ Expected: [0,1], Got: [0,1]</span>
+                        </div>
+                        <div class="terminal-line">
+                            <span class="terminal-output">Test Case 2: nums = [3,2,4], target = 6</span>
+                        </div>
+                        <div class="terminal-line">
+                            <span class="terminal-output">✓ Expected: [1,2], Got: [1,2]</span>
+                        </div>
+                        <div class="terminal-line">
+                            <span class="terminal-output">All test cases passed!</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Assistant -->
+                <div class="card ai-assistant">
+                    <div class="assistant-chat">
+                        <div class="chat-header">
+                            <div class="ai-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <h2 class="card-title">Code Assistant</h2>
+                        </div>
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="message ai-message">
+                                Hi! I'm your coding assistant. I can help explain concepts, debug code, or suggest improvements. How can I help with this challenge?
+                            </div>
+                            <div class="message user-message">
+                                Can you explain the time complexity of this solution?
+                            </div>
+                            <div class="message ai-message">
+                                The time complexity is O(n) where n is the length of the array. We iterate through the array once, and dictionary lookups are O(1) on average.
+                            </div>
+                        </div>
+                        <div class="chat-input">
+                            <input type="text" id="userInput" placeholder="Ask a coding question...">
+                            <button id="sendButton">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="assistant-features">
+                        <div class="feature-card" onclick="quickHelp('hint')">
+                            <div class="feature-icon">
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                            <div class="feature-info">
+                                <h4>Get a Hint</h4>
+                                <p>Stuck? Get a helpful hint</p>
+                            </div>
+                        </div>
+                        <div class="feature-card" onclick="quickHelp('optimize')">
+                            <div class="feature-icon">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            <div class="feature-info">
+                                <h4>Optimize Solution</h4>
+                                <p>Improve time/space complexity</p>
+                            </div>
+                        </div>
+                        <div class="feature-card" onclick="quickHelp('explain')">
+                            <div class="feature-icon">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div class="feature-info">
+                                <h4>Explain Code</h4>
+                                <p>Line-by-line explanation</p>
+                            </div>
+                        </div>
+                        <div class="feature-card" onclick="quickHelp('test')">
+                            <div class="feature-icon">
+                                <i class="fas fa-vial"></i>
+                            </div>
+                            <div class="feature-info">
+                                <h4>Test Edge Cases</h4>
+                                <p>Check boundary conditions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // AI Assistant Chat Functionality
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const sendButton = document.getElementById('sendButton');
+        
+        // Predefined responses for the AI Assistant
+        const assistantResponses = {
+            'hello': 'Hello! How can I help with your coding challenge today?',
+            'hi': 'Hi there! Ready to solve some problems?',
+            'time complexity': 'The time complexity of the hash table solution is O(n), where n is the number of elements. We make a single pass through the array.',
+            'space complexity': 'The space complexity is O(n) in the worst case, as we might store all elements in the hash table.',
+            'hint': 'Think about using a data structure that allows O(1) lookups. A hash table (dictionary) would be perfect for this problem.',
+            'optimize': 'The current solution is already optimal with O(n) time and O(n) space. For a slightly better constant factor, you could check and add in the same loop.',
+            'explain': 'This solution uses a hash map to store numbers and their indices. For each number, it calculates the complement needed to reach the target and checks if that complement exists in the map.',
+            'test': 'Good edge cases to test: empty array, array with two elements, negative numbers, duplicate numbers, and no solution case.',
+            'alternative': 'An alternative approach would be to use two pointers with a sorted array, but that would require O(n log n) time for sorting.',
+            'thank': "You're welcome! Happy coding!",
+            'bye': 'Goodbye! Come back if you need more help with coding challenges.',
+            'default': "I can help explain algorithms, analyze time/space complexity, debug code, or suggest improvements. What would you like to know?"
+        };
+        
+        // Function to add a message to the chat
+        function addMessage(message, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            messageDiv.classList.add(isUser ? 'user-message' : 'ai-message');
+            messageDiv.textContent = message;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Function to process user input and generate AI response
+        function processInput() {
+            const input = userInput.value.trim().toLowerCase();
+            if (input === '') return;
+            
+            // Add user message to chat
+            addMessage(input, true);
+            
+            // Clear input field
+            userInput.value = '';
+            
+            // Simulate AI thinking
+            setTimeout(() => {
+                let response = assistantResponses.default;
+                
+                // Check for keywords in the input
+                for (const [keyword, aiResponse] of Object.entries(assistantResponses)) {
+                    if (input.includes(keyword)) {
+                        response = aiResponse;
+                        break;
+                    }
+                }
+                
+                // Add AI response to chat
+                addMessage(response, false);
+            }, 1000);
+        }
+        
+        // Event listeners
+        sendButton.addEventListener('click', processInput);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                processInput();
+            }
+        });
+        
+        // Quick help feature function
+        function quickHelp(action) {
+            let message = "";
+            switch(action) {
+                case 'hint':
+                    message = "Can you give me a hint for this problem?";
+                    break;
+                case 'optimize':
+                    message = "How can I optimize this solution?";
+                    break;
+                case 'explain':
+                    message = "Can you explain this solution line by line?";
+                    break;
+                case 'test':
+                    message = "What edge cases should I test?";
+                    break;
+            }
+            
+            addMessage(message, true);
+            
+            setTimeout(() => {
+                let response = assistantResponses[action];
+                addMessage(response, false);
+            }, 1000);
+        }
+        
+        // Challenge selection
+        document.querySelectorAll('.challenge-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.challenge-item').forEach(i => {
+                    i.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // In a real app, this would load the selected challenge
+                addMessage(`Loading challenge: "${this.querySelector('h4').textContent}"`, false);
+            });
+        });
+        
+        // Add some example interactions on page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                addMessage("Try asking me: 'What is the time complexity?' or 'Give me a hint'", false);
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
